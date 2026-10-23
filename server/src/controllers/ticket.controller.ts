@@ -67,6 +67,16 @@ export async function createTicket(
       status: 'Open',
       assignedTo: null,
       slaDeadline,
+      timeline: [
+        {
+          title: 'Ticket Created',
+          description: `Initial service request logged in category "${category ? category.trim() : 'General Request'}" with ${ticketPriority} priority.`,
+          status: 'Open',
+          actorName: req.user.name || 'Customer',
+          actorRole: 'customer',
+          timestamp: new Date(),
+        },
+      ],
     });
 
     // Generate QR code for tracking
@@ -416,6 +426,16 @@ export async function updateTicketStatus(
       }
     }
 
+    if (!Array.isArray(ticket.timeline)) ticket.timeline = [];
+    ticket.timeline.push({
+      title: `Status Changed to ${status}`,
+      description: `Ticket status transitioned from ${ticket.status} to ${status}.`,
+      status: status as TicketStatus,
+      actorName: req.user?.name || 'Support Staff',
+      actorRole: (req.user?.role as any) || 'employee',
+      timestamp: new Date(),
+    });
+
     ticket.status = status as TicketStatus;
     await ticket.save();
 
@@ -507,6 +527,18 @@ export async function assignTicket(
     if (assignedEmployeeId && ticket.status === 'Open') {
       ticket.status = 'In Progress';
     }
+
+    if (!Array.isArray(ticket.timeline)) ticket.timeline = [];
+    ticket.timeline.push({
+      title: assignedEmployeeId ? 'Assigned to Specialist' : 'Ticket Unassigned',
+      description: assignedEmployeeId
+        ? `Ticket assigned to specialist. Status updated to ${ticket.status}.`
+        : 'Ticket assignment removed.',
+      status: ticket.status,
+      actorName: req.user?.name || 'Admin',
+      actorRole: 'admin',
+      timestamp: new Date(),
+    });
 
     await ticket.save();
 

@@ -68,6 +68,16 @@ export async function createComplaint(
       status: 'Open',
       assignedTo: null,
       slaDeadline,
+      timeline: [
+        {
+          title: 'Complaint Logged',
+          description: `Formal complaint filed in category "${category ? category.trim() : 'General Support'}" with ${complaintPriority} priority.`,
+          status: 'Open',
+          actorName: req.user.name || 'Customer',
+          actorRole: 'customer',
+          timestamp: new Date(),
+        },
+      ],
     });
 
     // Generate QR code for tracking
@@ -427,6 +437,16 @@ export async function updateComplaintStatus(
       }
     }
 
+    if (!Array.isArray(complaint.timeline)) complaint.timeline = [];
+    complaint.timeline.push({
+      title: `Status Changed to ${status}`,
+      description: `Complaint status transitioned from ${complaint.status} to ${status}.`,
+      status: status as ComplaintStatus,
+      actorName: req.user?.name || 'Support Staff',
+      actorRole: (req.user?.role as any) || 'employee',
+      timestamp: new Date(),
+    });
+
     complaint.status = status as ComplaintStatus;
     await complaint.save();
 
@@ -520,6 +540,18 @@ export async function assignComplaint(
     if (assignedEmployeeId && complaint.status === 'Open') {
       complaint.status = 'In Progress';
     }
+
+    if (!Array.isArray(complaint.timeline)) complaint.timeline = [];
+    complaint.timeline.push({
+      title: assignedEmployeeId ? 'Assigned to Specialist' : 'Complaint Unassigned',
+      description: assignedEmployeeId
+        ? `Complaint assigned to specialist. Status updated to ${complaint.status}.`
+        : 'Complaint assignment removed.',
+      status: complaint.status,
+      actorName: req.user?.name || 'Admin',
+      actorRole: 'admin',
+      timestamp: new Date(),
+    });
 
     await complaint.save();
 

@@ -2,14 +2,18 @@ import { Router } from 'express';
 import {
   getPublicTrackingInfo,
   getCannedResponsesList,
+  addPublicNote,
+  requestCallback,
 } from '../controllers/tracking.controller.js';
 import { authenticate } from '../middleware/authMiddleware.js';
 import { checkRole } from '../middleware/roleMiddleware.js';
 
 const router = Router();
 
-// PUBLIC endpoint — no authentication required
+// PUBLIC endpoints — no authentication required
 router.get('/:type/:id', getPublicTrackingInfo);
+router.post('/:type/:id/note', addPublicNote);
+router.post('/:type/:id/callback', requestCallback);
 
 export default router;
 
