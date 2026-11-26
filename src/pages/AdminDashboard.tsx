@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -7,7 +7,6 @@ import {
   Card,
   CardHeader,
   CardTitle,
-  CardDescription,
   CardContent,
   CardFooter,
   Badge,
@@ -26,6 +25,7 @@ import {
   QRCodeModal,
   AttachmentSection,
   CustomerFeedbackSection,
+  InfoTooltip,
 } from '../components/ui';
 import {
   Search,
@@ -50,6 +50,8 @@ import {
   Paperclip,
   Star,
   Briefcase,
+  Filter,
+  ChevronDown,
 } from 'lucide-react';
 import { ratingService, type RatingStats, type RatingData } from '../services/ratingService';
 import { EmployeeManagement } from './admin/EmployeeManagement';
@@ -69,7 +71,7 @@ import { formatTimeAgo, getPriorityWeight } from '../lib/dateUtils';
 import { AnalyticsView } from './shared/AnalyticsView';
 import { SettingsView } from './shared/SettingsView';
 
-type AdminTab = 'overview' | 'unassigned' | 'tickets' | 'complaints' | 'employees' | 'customers' | 'analytics' | 'settings';
+type AdminTab = 'overview' | 'unassigned' | 'tickets' | 'complaints' | 'employees' | 'customers' | 'reviews' | 'analytics' | 'settings';
 
 interface UnifiedItem {
   id: string;
@@ -134,6 +136,18 @@ export function AdminDashboard() {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [priorityFilter, setPriorityFilter] = useState<string>('all');
+  const [isFilterDropdownOpen, setIsFilterDropdownOpen] = useState(false);
+  const filterDropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (filterDropdownRef.current && !filterDropdownRef.current.contains(e.target as Node)) {
+        setIsFilterDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   // Feedback State
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -279,7 +293,13 @@ export function AdminDashboard() {
       updatedAt: c.updatedAt,
       raw: c,
     })),
-  ].sort((a, b) => new Date(b.updatedAt || b.createdAt).getTime() - new Date(a.updatedAt || a.createdAt).getTime());
+  ].sort((a, b) => {
+    const isAActive = a.status === 'Open' || a.status === 'In Progress';
+    const isBActive = b.status === 'Open' || b.status === 'In Progress';
+    if (isAActive && !isBActive) return -1;
+    if (!isAActive && isBActive) return 1;
+    return new Date(b.updatedAt || b.createdAt).getTime() - new Date(a.updatedAt || a.createdAt).getTime();
+  });
 
   // Unassigned Items for Triage
   const unassignedItems = allUnifiedItems
@@ -373,15 +393,15 @@ export function AdminDashboard() {
           </p>
         </div>
 
-        {/* View Switcher Tabs */}
+        {/* View Switcher Tabs with Filter Dropdown */}
         <div className="flex items-center gap-2.5">
-          <div className="inline-flex bg-neutral-100 p-1 rounded-lg border border-neutral-200 shadow-soft-xs flex-wrap">
+          <div className="relative inline-flex items-center shrink-0 bg-neutral-100 p-1 rounded-lg border border-neutral-200 shadow-soft-xs" ref={filterDropdownRef}>
             <button
               onClick={() => {
                 setActiveTab('overview');
                 setSearchQuery('');
               }}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all flex items-center gap-1.5 whitespace-nowrap ${
                 activeTab === 'overview'
                   ? 'bg-white text-primary-700 shadow-soft-xs'
                   : 'text-neutral-600 hover:text-neutral-900'
@@ -390,70 +410,82 @@ export function AdminDashboard() {
               <LayoutDashboard className="w-3.5 h-3.5" />
               Overview
             </button>
+
             <button
-              onClick={() => {
-                setActiveTab('unassigned');
-                setSearchQuery('');
-              }}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all flex items-center gap-1.5 ${
-                activeTab === 'unassigned'
+              onClick={() => setIsFilterDropdownOpen((prev) => !prev)}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all flex items-center gap-1.5 whitespace-nowrap ${
+                activeTab !== 'overview'
                   ? 'bg-white text-primary-700 shadow-soft-xs'
                   : 'text-neutral-600 hover:text-neutral-900'
               }`}
             >
-              <Inbox className="w-3.5 h-3.5" />
-              Unassigned ({totalUnassignedCount})
+              <Filter className="w-3.5 h-3.5 text-primary-600" />
+              <span>
+                {activeTab === 'overview'
+                  ? 'Filter'
+                  : activeTab === 'unassigned'
+                  ? `Unassigned (${totalUnassignedCount})`
+                  : activeTab === 'tickets'
+                  ? `Tickets (${totalTicketsCount})`
+                  : activeTab === 'complaints'
+                  ? `Complaints (${totalComplaintsCount})`
+                  : activeTab === 'employees'
+                  ? `Staff (${totalEmployeesCount})`
+                  : activeTab === 'customers'
+                  ? `Customers (${totalCustomersCount})`
+                  : activeTab === 'reviews'
+                  ? `Reviews (${recentRatings.length})`
+                  : 'Filter'}
+              </span>
+              <ChevronDown className={`w-3 h-3 text-neutral-400 transition-transform ${isFilterDropdownOpen ? 'rotate-180' : ''}`} />
             </button>
-            <button
-              onClick={() => {
-                setActiveTab('tickets');
-                setSearchQuery('');
-              }}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all flex items-center gap-1.5 ${
-                activeTab === 'tickets'
-                  ? 'bg-white text-primary-700 shadow-soft-xs'
-                  : 'text-neutral-600 hover:text-neutral-900'
-              }`}
-            >
-              <Ticket className="w-3.5 h-3.5" />
-              Tickets ({totalTicketsCount})
-            </button>
-            <button
-              onClick={() => {
-                setActiveTab('complaints');
-                setSearchQuery('');
-              }}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all flex items-center gap-1.5 ${
-                activeTab === 'complaints'
-                  ? 'bg-white text-primary-700 shadow-soft-xs'
-                  : 'text-neutral-600 hover:text-neutral-900'
-              }`}
-            >
-              <AlertTriangle className="w-3.5 h-3.5" />
-              Complaints ({totalComplaintsCount})
-            </button>
-            <button
-              onClick={() => setActiveTab('employees')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all flex items-center gap-1.5 ${
-                activeTab === 'employees'
-                  ? 'bg-white text-primary-700 shadow-soft-xs'
-                  : 'text-neutral-600 hover:text-neutral-900'
-              }`}
-            >
-              <UserCog className="w-3.5 h-3.5" />
-              Staff ({totalEmployeesCount})
-            </button>
-            <button
-              onClick={() => setActiveTab('customers')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all flex items-center gap-1.5 ${
-                activeTab === 'customers'
-                  ? 'bg-white text-primary-700 shadow-soft-xs'
-                  : 'text-neutral-600 hover:text-neutral-900'
-              }`}
-            >
-              <Contact2 className="w-3.5 h-3.5" />
-              Customers ({totalCustomersCount})
-            </button>
+
+            {isFilterDropdownOpen && (
+              <div className="absolute right-0 top-full mt-1.5 w-60 bg-white rounded-xl border border-neutral-200 shadow-soft-lg py-1.5 z-50 animate-in fade-in slide-in-from-top-1">
+                <div className="px-3 py-1.5 border-b border-neutral-100 mb-1">
+                  <p className="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider">Queue & Directory Filters</p>
+                </div>
+                {[
+                  { id: 'overview' as const, label: 'Overview', icon: <LayoutDashboard className="w-3.5 h-3.5" /> },
+                  { id: 'unassigned' as const, label: 'Unassigned', count: totalUnassignedCount, icon: <Inbox className="w-3.5 h-3.5" /> },
+                  { id: 'tickets' as const, label: 'Tickets', count: totalTicketsCount, icon: <Ticket className="w-3.5 h-3.5" /> },
+                  { id: 'complaints' as const, label: 'Complaints', count: totalComplaintsCount, icon: <AlertTriangle className="w-3.5 h-3.5" /> },
+                  { id: 'employees' as const, label: 'Staff Directory', count: totalEmployeesCount, icon: <UserCog className="w-3.5 h-3.5" /> },
+                  { id: 'customers' as const, label: 'Customer Accounts', count: totalCustomersCount, icon: <Contact2 className="w-3.5 h-3.5" /> },
+                  { id: 'reviews' as const, label: 'Customer Reviews', count: recentRatings.length, icon: <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-400" /> },
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    onClick={() => {
+                      setActiveTab(opt.id);
+                      setSearchQuery('');
+                      setIsFilterDropdownOpen(false);
+                    }}
+                    className={`w-full px-3 py-2 text-xs font-medium flex items-center justify-between text-left transition-colors ${
+                      (activeTab as string) === opt.id
+                        ? 'bg-primary-50 text-primary-700 font-semibold'
+                        : 'text-neutral-700 hover:bg-neutral-50'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className={(activeTab as string) === opt.id ? 'text-primary-600' : 'text-neutral-400'}>
+                        {opt.icon}
+                      </span>
+                      <span>{opt.label}</span>
+                    </div>
+                    {typeof opt.count === 'number' && (
+                      <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-semibold ${
+                        (activeTab as string) === opt.id
+                          ? 'bg-primary-100 text-primary-800'
+                          : 'bg-neutral-100 text-neutral-600'
+                      }`}>
+                        {opt.count}
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <Button
@@ -492,6 +524,14 @@ export function AdminDashboard() {
         <AnalyticsView tickets={tickets} complaints={complaints} roleTitle="System-Wide" />
       ) : activeTab === 'settings' ? (
         <SettingsView />
+      ) : activeTab === 'reviews' ? (
+        <div className="space-y-6">
+          <CustomerFeedbackSection
+            stats={ratingStats}
+            ratings={recentRatings}
+            isLoading={isLoading}
+          />
+        </div>
       ) : activeTab === 'overview' ? (
         /* 1. ADMIN DASHBOARD OVERVIEW HOME VIEW */
         <div className="space-y-6">
@@ -614,7 +654,11 @@ export function AdminDashboard() {
 
           {/* Executive SLA & CSAT Insights Strip */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Card className="border-amber-200/80 bg-gradient-to-br from-amber-50/40 via-white to-white">
+            <Card
+              hoverEffect
+              className="border-amber-200/80 bg-gradient-to-br from-amber-50/40 via-white to-white cursor-pointer transition-transform hover:-translate-y-0.5"
+              onClick={() => setActiveTab('reviews')}
+            >
               <CardContent className="p-5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
@@ -631,14 +675,16 @@ export function AdminDashboard() {
                       <span className="text-2xl font-black text-amber-600">{csatAvg}</span>
                       <span className="text-xs font-semibold text-neutral-400">/ 5.0</span>
                     </div>
-                    <span className="text-[11px] text-neutral-500">{csatTotal} verified reviews</span>
+                    <Badge variant="warning" size="sm" className="mt-1 cursor-pointer hover:bg-amber-200">
+                      {csatTotal} Reviews &rarr;
+                    </Badge>
                   </div>
                 </div>
                 <div className="mt-4 pt-3 border-t border-amber-100 flex items-center justify-between text-xs text-neutral-600">
                   <span className="flex items-center gap-1 text-amber-700 font-medium">
                     ⭐ 5-star customer rating system active
                   </span>
-                  <span className="text-neutral-400">Automatic CSAT survey on resolution</span>
+                  <span className="text-primary-600 font-medium">Click to view all reviews &rarr;</span>
                 </div>
               </CardContent>
             </Card>
@@ -716,9 +762,9 @@ export function AdminDashboard() {
           <Card>
             <CardHeader border>
               <div className="flex items-center justify-between">
-                <div>
+                <div className="flex items-center gap-2">
                   <CardTitle>Recent Service Desk Activity</CardTitle>
-                  <CardDescription>Live stream of incoming requests, status updates, and resolutions</CardDescription>
+                  <InfoTooltip content="Live stream of incoming requests, status updates, and resolutions" />
                 </div>
                 <Button
                   variant="ghost"
@@ -837,13 +883,6 @@ export function AdminDashboard() {
               </span>
             </CardFooter>
           </Card>
-
-          {/* Customer Satisfaction & Verified Reviews Dashboard */}
-          <CustomerFeedbackSection
-            stats={ratingStats}
-            ratings={recentRatings}
-            isLoading={isLoading}
-          />
         </div>
       ) : activeTab === 'employees' ? (
         <EmployeeManagement />
@@ -858,13 +897,11 @@ export function AdminDashboard() {
                 <div>
                   <div className="flex items-center gap-2">
                     <CardTitle>Unassigned Items Triage</CardTitle>
+                    <InfoTooltip content="Combined feed of incoming service tickets and complaints awaiting engineering assignment" />
                     <span className="text-xs font-medium text-neutral-500 flex items-center gap-1">
                       <ArrowUpDown className="w-3 h-3" /> Sorted by Priority & Date
                     </span>
                   </div>
-                  <CardDescription>
-                    Combined feed of incoming service tickets and complaints awaiting engineering assignment
-                  </CardDescription>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2.5">
@@ -1061,15 +1098,17 @@ export function AdminDashboard() {
           <Card>
             <CardHeader border>
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                <div>
+                <div className="flex items-center gap-2">
                   <CardTitle>
                     {activeTab === 'tickets' ? 'All Service Tickets' : 'All Service Complaints'}
                   </CardTitle>
-                  <CardDescription>
-                    {activeTab === 'tickets'
-                      ? 'System-wide service queue with employee assignment control'
-                      : 'System-wide formal complaints with employee assignment control'}
-                  </CardDescription>
+                  <InfoTooltip
+                    content={
+                      activeTab === 'tickets'
+                        ? 'System-wide service queue with employee assignment control'
+                        : 'System-wide formal complaints with employee assignment control'
+                    }
+                  />
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2.5">

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import {
   SidebarLayout,
@@ -6,7 +6,6 @@ import {
   Card,
   CardHeader,
   CardTitle,
-  CardDescription,
   CardContent,
   CardFooter,
   Badge,
@@ -25,6 +24,7 @@ import {
   QRCodeModal,
   RatingModal,
   AttachmentSection,
+  InfoTooltip,
 } from '../components/ui';
 import {
   LifeBuoy,
@@ -46,6 +46,8 @@ import {
   QrCode,
   Paperclip,
   Star,
+  Filter,
+  ChevronDown,
 } from 'lucide-react';
 import {
   complaintService,
@@ -85,6 +87,18 @@ interface CustomerFeedItem {
 export function CustomerDashboard() {
   const { user, logout } = useAuth();
   const [activeSection, setActiveSection] = useState<CustomerViewSection>('overview');
+  const [isFilterDropdownOpen, setIsFilterDropdownOpen] = useState(false);
+  const filterDropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (filterDropdownRef.current && !filterDropdownRef.current.contains(e.target as Node)) {
+        setIsFilterDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   // Modal states for new features
   const [activeQrModal, setActiveQrModal] = useState<{
@@ -434,11 +448,11 @@ export function CustomerDashboard() {
         </div>
 
         <div className="flex items-center gap-2.5">
-          {/* Section Switcher */}
-          <div className="inline-flex bg-neutral-100 p-1 rounded-lg border border-neutral-200 shadow-soft-xs flex-wrap">
+          {/* Section Switcher with Filter Dropdown */}
+          <div className="relative inline-flex items-center shrink-0 bg-neutral-100 p-1 rounded-lg border border-neutral-200 shadow-soft-xs" ref={filterDropdownRef}>
             <button
               onClick={() => setActiveSection('overview')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all flex items-center gap-1.5 whitespace-nowrap ${
                 activeSection === 'overview'
                   ? 'bg-white text-primary-700 shadow-soft-xs'
                   : 'text-neutral-600 hover:text-neutral-900'
@@ -447,28 +461,69 @@ export function CustomerDashboard() {
               <LayoutDashboard className="w-3.5 h-3.5" />
               Overview
             </button>
+
             <button
-              onClick={() => setActiveSection('tickets')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all flex items-center gap-1.5 ${
-                activeSection === 'tickets'
+              onClick={() => setIsFilterDropdownOpen((prev) => !prev)}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all flex items-center gap-1.5 whitespace-nowrap ${
+                activeSection !== 'overview'
                   ? 'bg-white text-primary-700 shadow-soft-xs'
                   : 'text-neutral-600 hover:text-neutral-900'
               }`}
             >
-              <Ticket className="w-3.5 h-3.5" />
-              My Tickets ({tickets.length})
+              <Filter className="w-3.5 h-3.5 text-primary-600" />
+              <span>
+                {activeSection === 'overview'
+                  ? 'Filter'
+                  : activeSection === 'tickets'
+                  ? `My Tickets (${tickets.length})`
+                  : activeSection === 'complaints'
+                  ? `My Complaints (${complaints.length})`
+                  : 'Filter'}
+              </span>
+              <ChevronDown className={`w-3 h-3 text-neutral-400 transition-transform ${isFilterDropdownOpen ? 'rotate-180' : ''}`} />
             </button>
-            <button
-              onClick={() => setActiveSection('complaints')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all flex items-center gap-1.5 ${
-                activeSection === 'complaints'
-                  ? 'bg-white text-primary-700 shadow-soft-xs'
-                  : 'text-neutral-600 hover:text-neutral-900'
-              }`}
-            >
-              <AlertTriangle className="w-3.5 h-3.5" />
-              My Complaints ({complaints.length})
-            </button>
+
+            {isFilterDropdownOpen && (
+              <div className="absolute right-0 top-full mt-1.5 w-56 bg-white rounded-xl border border-neutral-200 shadow-soft-lg py-1.5 z-50 animate-in fade-in slide-in-from-top-1">
+                <div className="px-3 py-1.5 border-b border-neutral-100 mb-1">
+                  <p className="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider">Filter My Requests</p>
+                </div>
+                {[
+                  { id: 'overview' as const, label: 'Overview', icon: <LayoutDashboard className="w-3.5 h-3.5" /> },
+                  { id: 'tickets' as const, label: 'My Tickets', count: tickets.length, icon: <Ticket className="w-3.5 h-3.5" /> },
+                  { id: 'complaints' as const, label: 'My Complaints', count: complaints.length, icon: <AlertTriangle className="w-3.5 h-3.5" /> },
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    onClick={() => {
+                      setActiveSection(opt.id);
+                      setIsFilterDropdownOpen(false);
+                    }}
+                    className={`w-full px-3 py-2 text-xs font-medium flex items-center justify-between text-left transition-colors ${
+                      (activeSection as string) === opt.id
+                        ? 'bg-primary-50 text-primary-700 font-semibold'
+                        : 'text-neutral-700 hover:bg-neutral-50'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className={(activeSection as string) === opt.id ? 'text-primary-600' : 'text-neutral-400'}>
+                        {opt.icon}
+                      </span>
+                      <span>{opt.label}</span>
+                    </div>
+                    {typeof opt.count === 'number' && (
+                      <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-semibold ${
+                        (activeSection as string) === opt.id
+                          ? 'bg-primary-100 text-primary-800'
+                          : 'bg-neutral-100 text-neutral-600'
+                      }`}>
+                        {opt.count}
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <Button variant="secondary" size="sm" leftIcon={<LogOut className="w-3.5 h-3.5" />} onClick={logout}>
@@ -647,9 +702,9 @@ export function CustomerDashboard() {
           <Card>
             <CardHeader border>
               <div className="flex items-center justify-between">
-                <div>
+                <div className="flex items-center gap-2">
                   <CardTitle>Recent Service Inquiries</CardTitle>
-                  <CardDescription>Latest status updates on your submitted tickets and complaints</CardDescription>
+                  <InfoTooltip content="Latest status updates on your submitted tickets and complaints" />
                 </div>
                 <Button
                   variant="ghost"
@@ -812,15 +867,17 @@ export function CustomerDashboard() {
         <Card>
           <CardHeader border>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
+              <div className="flex items-center gap-2">
                 <CardTitle>
                   {activeSection === 'tickets' ? 'My Service Tickets' : 'My Service Complaints'}
                 </CardTitle>
-                <CardDescription>
-                  {activeSection === 'tickets'
-                    ? 'Track and manage service requests and inquiries'
-                    : 'Track formal complaints and resolution progress'}
-                </CardDescription>
+                <InfoTooltip
+                  content={
+                    activeSection === 'tickets'
+                      ? 'Track and manage service requests and inquiries'
+                      : 'Track formal complaints and resolution progress'
+                  }
+                />
               </div>
               <Button
                 variant="primary"

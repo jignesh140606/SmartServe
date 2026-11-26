@@ -4,12 +4,12 @@ import {
   Card,
   CardHeader,
   CardTitle,
-  CardDescription,
   CardContent,
   CardFooter,
   Button,
   Input,
   Badge,
+  InfoTooltip,
 } from '../../components/ui';
 import {
   User,
@@ -112,9 +112,9 @@ export function SettingsView() {
                 <div className="w-9 h-9 rounded-lg bg-primary-50 text-primary-600 flex items-center justify-center border border-primary-100">
                   <User className="w-4 h-4" />
                 </div>
-                <div>
+                <div className="flex items-center gap-2">
                   <CardTitle>Personal Information</CardTitle>
-                  <CardDescription>Update your contact details across SmartServe</CardDescription>
+                  <InfoTooltip content="Update your contact details across SmartServe" />
                 </div>
               </div>
             </CardHeader>
@@ -179,9 +179,9 @@ export function SettingsView() {
                 <div className="w-9 h-9 rounded-lg bg-priority-low-bg text-priority-low-text flex items-center justify-center border border-priority-low-border">
                   <Bell className="w-4 h-4" />
                 </div>
-                <div>
+                <div className="flex items-center gap-2">
                   <CardTitle>Notification Preferences</CardTitle>
-                  <CardDescription>Configure which service desk events send instant alerts</CardDescription>
+                  <InfoTooltip content="Configure which service desk events send instant alerts" />
                 </div>
               </div>
             </CardHeader>
@@ -237,9 +237,9 @@ export function SettingsView() {
                 <div className="w-9 h-9 rounded-lg bg-status-open-bg text-status-open-500 flex items-center justify-center border border-status-open-border">
                   <Shield className="w-4 h-4" />
                 </div>
-                <div>
+                <div className="flex items-center gap-2">
                   <CardTitle>Security & Password</CardTitle>
-                  <CardDescription>Update your login credentials</CardDescription>
+                  <InfoTooltip content="Update your login credentials" />
                 </div>
               </div>
             </CardHeader>

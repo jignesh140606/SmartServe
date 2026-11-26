@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -7,7 +7,6 @@ import {
   Card,
   CardHeader,
   CardTitle,
-  CardDescription,
   CardContent,
   CardFooter,
   Badge,
@@ -27,6 +26,7 @@ import {
   AttachmentSection,
   CannedResponsesModal,
   CustomerFeedbackSection,
+  InfoTooltip,
 } from '../components/ui';
 import {
   TicketCheck,
@@ -41,6 +41,10 @@ import {
   RefreshCw,
   Mail,
   Briefcase,
+  Ticket,
+  AlertTriangle,
+  Filter,
+  ChevronDown,
   ArrowUpDown,
   LayoutDashboard,
   Flame,
@@ -71,7 +75,7 @@ import { formatTimeAgo, getPriorityWeight } from '../lib/dateUtils';
 import { AnalyticsView } from './shared/AnalyticsView';
 import { SettingsView } from './shared/SettingsView';
 
-type EmployeeViewTab = 'overview' | 'my-work' | 'tickets' | 'complaints' | 'analytics' | 'settings';
+type EmployeeViewTab = 'overview' | 'my-work' | 'tickets' | 'complaints' | 'reviews' | 'analytics' | 'settings';
 
 interface EmployeeWorkItem {
   id: string;
@@ -93,6 +97,18 @@ export function EmployeeDashboard() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<EmployeeViewTab>('overview');
+  const [isFilterDropdownOpen, setIsFilterDropdownOpen] = useState(false);
+  const filterDropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (filterDropdownRef.current && !filterDropdownRef.current.contains(e.target as Node)) {
+        setIsFilterDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   // Rating & Feedback states
   const [ratingStats, setRatingStats] = useState<RatingStats | null>(null);
@@ -141,7 +157,7 @@ export function EmployeeDashboard() {
   // Filters & Sorting
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [sortBy, setSortBy] = useState<'priority' | 'date'>('priority');
+  const [sortBy, setSortBy] = useState<'date' | 'priority'>('date');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Direct Incident Logging Modal
@@ -266,10 +282,19 @@ export function EmployeeDashboard() {
       updatedAt: c.updatedAt,
     })),
   ].sort((a, b) => {
+    // 1. Prioritize active items: In Progress & Open MUST appear first before completed items
+    const isAActive = a.status === 'In Progress' || a.status === 'Open';
+    const isBActive = b.status === 'In Progress' || b.status === 'Open';
+    if (isAActive && !isBActive) return -1;
+    if (!isAActive && isBActive) return 1;
+
+    // 2. If user explicitly chose priority sorting, sort by priority within the active group
     if (sortBy === 'priority') {
       const pDiff = getPriorityWeight(b.priority) - getPriorityWeight(a.priority);
       if (pDiff !== 0) return pDiff;
     }
+
+    // 3. Newest updated / assigned activity first
     return new Date(b.updatedAt || b.createdAt).getTime() - new Date(a.updatedAt || a.createdAt).getTime();
   });
 
@@ -289,8 +314,15 @@ export function EmployeeDashboard() {
     return searchPass && statusPass;
   });
 
-  // Dedicated Tickets / Complaints list
-  const currentTabList = activeTab === 'tickets' ? tickets : complaints;
+  // Dedicated Tickets / Complaints list (sorted active-first & newest-first)
+  const rawTabList = activeTab === 'tickets' ? tickets : complaints;
+  const currentTabList = [...rawTabList].sort((a, b) => {
+    const isAActive = a.status === 'In Progress' || a.status === 'Open';
+    const isBActive = b.status === 'In Progress' || b.status === 'Open';
+    if (isAActive && !isBActive) return -1;
+    if (!isAActive && isBActive) return 1;
+    return new Date(b.updatedAt || b.createdAt).getTime() - new Date(a.updatedAt || a.createdAt).getTime();
+  });
   const filteredTabList = currentTabList.filter((item) => {
     const query = searchQuery.toLowerCase();
     const titleMatch = item.title.toLowerCase().includes(query);
@@ -338,8 +370,8 @@ export function EmployeeDashboard() {
         </div>
 
         <div className="flex items-center gap-2.5">
-          {/* Work Queue Switcher */}
-          <div className="inline-flex items-center shrink-0 bg-neutral-100 p-1 rounded-lg border border-neutral-200 shadow-soft-xs">
+          {/* Work Queue Switcher with Filter Dropdown */}
+          <div className="relative inline-flex items-center shrink-0 bg-neutral-100 p-1 rounded-lg border border-neutral-200 shadow-soft-xs" ref={filterDropdownRef}>
             <button
               onClick={() => {
                 setActiveTab('overview');
@@ -354,20 +386,76 @@ export function EmployeeDashboard() {
               <LayoutDashboard className="w-3.5 h-3.5" />
               Overview
             </button>
+
             <button
-              onClick={() => {
-                setActiveTab('my-work');
-                setSearchQuery('');
-              }}
+              onClick={() => setIsFilterDropdownOpen((prev) => !prev)}
               className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all flex items-center gap-1.5 whitespace-nowrap ${
-                activeTab === 'my-work'
+                activeTab !== 'overview'
                   ? 'bg-white text-primary-700 shadow-soft-xs'
                   : 'text-neutral-600 hover:text-neutral-900'
               }`}
             >
-              <Briefcase className="w-3.5 h-3.5" />
-              My Work ({totalAssignedCount})
+              <Filter className="w-3.5 h-3.5 text-primary-600" />
+              <span>
+                {activeTab === 'overview'
+                  ? 'Filter'
+                  : activeTab === 'my-work'
+                  ? `My Work (${totalAssignedCount})`
+                  : activeTab === 'tickets'
+                  ? `Tickets (${tickets.length})`
+                  : activeTab === 'complaints'
+                  ? `Complaints (${complaints.length})`
+                  : activeTab === 'reviews'
+                  ? `Reviews (${recentRatings.length})`
+                  : 'Filter'}
+              </span>
+              <ChevronDown className={`w-3 h-3 text-neutral-400 transition-transform ${isFilterDropdownOpen ? 'rotate-180' : ''}`} />
             </button>
+
+            {isFilterDropdownOpen && (
+              <div className="absolute right-0 top-full mt-1.5 w-56 bg-white rounded-xl border border-neutral-200 shadow-soft-lg py-1.5 z-50 animate-in fade-in slide-in-from-top-1">
+                <div className="px-3 py-1.5 border-b border-neutral-100 mb-1">
+                  <p className="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider">Assigned Queues</p>
+                </div>
+                {[
+                  { id: 'overview' as const, label: 'Overview', icon: <LayoutDashboard className="w-3.5 h-3.5" /> },
+                  { id: 'my-work' as const, label: 'All My Work', count: totalAssignedCount, icon: <Briefcase className="w-3.5 h-3.5" /> },
+                  { id: 'tickets' as const, label: 'Service Tickets', count: tickets.length, icon: <Ticket className="w-3.5 h-3.5" /> },
+                  { id: 'complaints' as const, label: 'Formal Complaints', count: complaints.length, icon: <AlertTriangle className="w-3.5 h-3.5" /> },
+                  { id: 'reviews' as const, label: 'Customer Reviews', count: recentRatings.length, icon: <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-400" /> },
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    onClick={() => {
+                      setActiveTab(opt.id);
+                      setSearchQuery('');
+                      setIsFilterDropdownOpen(false);
+                    }}
+                    className={`w-full px-3 py-2 text-xs font-medium flex items-center justify-between text-left transition-colors ${
+                      (activeTab as string) === opt.id
+                        ? 'bg-primary-50 text-primary-700 font-semibold'
+                        : 'text-neutral-700 hover:bg-neutral-50'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className={(activeTab as string) === opt.id ? 'text-primary-600' : 'text-neutral-400'}>
+                        {opt.icon}
+                      </span>
+                      <span>{opt.label}</span>
+                    </div>
+                    {typeof opt.count === 'number' && (
+                      <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-semibold ${
+                        (activeTab as string) === opt.id
+                          ? 'bg-primary-100 text-primary-800'
+                          : 'bg-neutral-100 text-neutral-600'
+                      }`}>
+                        {opt.count}
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <Button variant="secondary" size="sm" leftIcon={<RefreshCw className="w-3.5 h-3.5" />} onClick={fetchAssignedWork}>
@@ -417,6 +505,14 @@ export function EmployeeDashboard() {
         <AnalyticsView tickets={tickets} complaints={complaints} roleTitle="Desk" />
       ) : activeTab === 'settings' ? (
         <SettingsView />
+      ) : activeTab === 'reviews' ? (
+        <div className="space-y-6">
+          <CustomerFeedbackSection
+            stats={ratingStats}
+            ratings={recentRatings}
+            isLoading={isLoading}
+          />
+        </div>
       ) : activeTab === 'overview' ? (
         /* 2. EMPLOYEE DASHBOARD OVERVIEW HOME VIEW */
         <div className="space-y-6">
@@ -479,7 +575,11 @@ export function EmployeeDashboard() {
               </CardContent>
             </Card>
 
-            <Card hoverEffect className="border-amber-200/80 bg-gradient-to-br from-amber-50/40 via-white to-white">
+            <Card
+              hoverEffect
+              className="border-amber-200/80 bg-gradient-to-br from-amber-50/40 via-white to-white cursor-pointer transition-transform hover:-translate-y-0.5"
+              onClick={() => setActiveTab('reviews')}
+            >
               <CardContent className="p-5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold uppercase tracking-wider text-amber-800">
@@ -500,8 +600,8 @@ export function EmployeeDashboard() {
                     </span>
                     <span className="text-xs font-semibold text-neutral-400">/ 5.0</span>
                   </div>
-                  <Badge variant="warning" size="sm">
-                    {ratingStats?.totalRatings || recentRatings.length} Reviews
+                  <Badge variant="warning" size="sm" className="cursor-pointer hover:bg-amber-200">
+                    {ratingStats?.totalRatings || recentRatings.length} Reviews &rarr;
                   </Badge>
                 </div>
               </CardContent>
@@ -534,13 +634,11 @@ export function EmployeeDashboard() {
                 <div>
                   <div className="flex items-center gap-2">
                     <CardTitle>Urgent Action Queue</CardTitle>
+                    <InfoTooltip content="Assigned items requiring immediate resolution or progress status updates" />
                     <Badge priority="critical" size="sm">
                       Critical & High SLA
                     </Badge>
                   </div>
-                  <CardDescription>
-                    Assigned items requiring immediate resolution or progress status updates
-                  </CardDescription>
                 </div>
                 <Button
                   variant="ghost"
@@ -675,13 +773,6 @@ export function EmployeeDashboard() {
               </span>
             </CardFooter>
           </Card>
-
-          {/* Customer Satisfaction & Verified Feedback Section */}
-          <CustomerFeedbackSection
-            stats={ratingStats}
-            ratings={recentRatings}
-            isLoading={isLoading}
-          />
         </div>
       ) : (
         /* My Work (Combined) or Dedicated Views Table */
@@ -693,17 +784,19 @@ export function EmployeeDashboard() {
                   <CardTitle>
                     {activeTab === 'my-work' ? 'My Work — Unified Queue' : activeTab === 'tickets' ? 'My Assigned Tickets' : 'My Assigned Complaints'}
                   </CardTitle>
+                  <InfoTooltip
+                    content={
+                      activeTab === 'my-work'
+                        ? 'Combined queue of all service tickets and complaints assigned to you'
+                        : 'Manage specific items assigned to your engineering desk'
+                    }
+                  />
                   {activeTab === 'my-work' && (
                     <span className="text-xs font-medium text-neutral-500 flex items-center gap-1">
                       <ArrowUpDown className="w-3 h-3" /> Sorted by {sortBy === 'priority' ? 'Priority' : 'Recent Activity'}
                     </span>
                   )}
                 </div>
-                <CardDescription>
-                  {activeTab === 'my-work'
-                    ? 'Combined queue of all service tickets and complaints assigned to you'
-                    : 'Manage specific items assigned to your engineering desk'}
-                </CardDescription>
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5">

@@ -1,4 +1,4 @@
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, Badge } from '../../components/ui';
+import { Card, CardHeader, CardTitle, CardContent, Badge, InfoTooltip } from '../../components/ui';
 import {
   BarChart3,
   TrendingUp,
@@ -149,9 +149,9 @@ export function AnalyticsView({ tickets, complaints, roleTitle = 'System-Wide' }
         <Card>
           <CardHeader border>
             <div className="flex items-center justify-between">
-              <div>
+              <div className="flex items-center gap-2">
                 <CardTitle>Volume by Category</CardTitle>
-                <CardDescription>Distribution of requests across service departments</CardDescription>
+                <InfoTooltip content="Distribution of requests across service departments" />
               </div>
               <BarChart3 className="w-5 h-5 text-neutral-400" />
             </div>
@@ -187,9 +187,9 @@ export function AnalyticsView({ tickets, complaints, roleTitle = 'System-Wide' }
         <Card>
           <CardHeader border>
             <div className="flex items-center justify-between">
-              <div>
+              <div className="flex items-center gap-2">
                 <CardTitle>Priority Severity Distribution</CardTitle>
-                <CardDescription>SLA risk profile based on issue urgency</CardDescription>
+                <InfoTooltip content="SLA risk profile based on issue urgency" />
               </div>
               <TrendingUp className="w-5 h-5 text-neutral-400" />
             </div>

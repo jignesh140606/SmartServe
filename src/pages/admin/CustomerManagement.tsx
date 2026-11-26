@@ -4,7 +4,6 @@ import {
   Card,
   CardHeader,
   CardTitle,
-  CardDescription,
   CardContent,
   CardFooter,
   Badge,
@@ -17,6 +16,7 @@ import {
   TableHead,
   TableCell,
   Modal,
+  InfoTooltip,
 } from '../../components/ui';
 import {
   UserCheck,
@@ -306,11 +306,9 @@ export function CustomerManagement() {
       <Card>
         <CardHeader border>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
+            <div className="flex items-center gap-2">
               <CardTitle>Customer Directory</CardTitle>
-              <CardDescription>
-                Client accounts registered on the SmartServe service desk platform (Admin Management)
-              </CardDescription>
+              <InfoTooltip content="Client accounts registered on the SmartServe service desk platform (Admin Management)" />
             </div>
 
             <div className="w-64 sm:w-72">

@@ -4,7 +4,6 @@ import {
   Card,
   CardHeader,
   CardTitle,
-  CardDescription,
   CardContent,
   CardFooter,
   Badge,
@@ -18,6 +17,7 @@ import {
   TableHead,
   TableCell,
   Modal,
+  InfoTooltip,
 } from '../../components/ui';
 import {
   Users,
@@ -346,11 +346,9 @@ export function EmployeeManagement() {
       <Card>
         <CardHeader border>
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
+            <div className="flex items-center gap-2">
               <CardTitle>Staff & Employee Directory</CardTitle>
-              <CardDescription>
-                Manage service desk specialists, support agents, and system access status
-              </CardDescription>
+              <InfoTooltip content="Manage service desk specialists, support agents, and system access status" />
             </div>
 
             {/* Actions & Filters */}

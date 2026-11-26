@@ -179,7 +179,7 @@ export async function getComplaints(
         path: 'assignedTo',
         populate: { path: 'userId', select: 'name email phone role department designation' },
       })
-      .sort({ createdAt: -1 });
+      .sort({ updatedAt: -1, createdAt: -1 });
 
     res.status(200).json({
       success: true,
