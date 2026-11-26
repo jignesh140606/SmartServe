@@ -341,14 +341,26 @@ export function EmployeeDashboard() {
 
   return (
     <SidebarLayout
-      activeNavId={activeTab === 'overview' ? 'dashboard' : activeTab === 'my-work' ? 'tickets' : activeTab === 'analytics' ? 'analytics' : activeTab === 'settings' ? 'settings' : 'dashboard'}
+      activeNavId={
+        activeTab === 'overview'
+          ? 'dashboard'
+          : activeTab === 'my-work' || activeTab === 'tickets'
+          ? 'tickets'
+          : activeTab === 'complaints'
+          ? 'queues'
+          : activeTab === 'analytics'
+          ? 'analytics'
+          : activeTab === 'settings'
+          ? 'settings'
+          : 'dashboard'
+      }
       topbarTitle="Support Specialist Workspace"
       ticketsBadge={tickets.length}
       queuesBadge={complaints.length}
       onNavSelect={(id) => {
         if (id === 'dashboard') setActiveTab('overview');
         else if (id === 'tickets') setActiveTab('my-work');
-        else if (id === 'queues') setActiveTab('my-work');
+        else if (id === 'queues') setActiveTab('complaints');
         else if (id === 'customers') navigate('/admin');
         else if (id === 'analytics') setActiveTab('analytics');
         else if (id === 'settings') setActiveTab('settings');
@@ -782,13 +794,15 @@ export function EmployeeDashboard() {
               <div>
                 <div className="flex items-center gap-2">
                   <CardTitle>
-                    {activeTab === 'my-work' ? 'My Work — Unified Queue' : activeTab === 'tickets' ? 'My Assigned Tickets' : 'My Assigned Complaints'}
+                    {activeTab === 'my-work' ? 'My Work — Unified Queue' : activeTab === 'tickets' ? 'My Assigned Tickets' : 'SLA Complaints Queue'}
                   </CardTitle>
                   <InfoTooltip
                     content={
                       activeTab === 'my-work'
                         ? 'Combined queue of all service tickets and complaints assigned to you'
-                        : 'Manage specific items assigned to your engineering desk'
+                        : activeTab === 'tickets'
+                        ? 'Service tickets assigned to your engineering desk'
+                        : 'Formal complaints and high-priority SLA escalations assigned to your desk'
                     }
                   />
                   {activeTab === 'my-work' && (
