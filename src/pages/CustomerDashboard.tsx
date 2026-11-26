@@ -440,16 +440,12 @@ export function CustomerDashboard() {
       {/* Top Banner (Only on Dashboard Overview) */}
       {activeSection === 'overview' && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-neutral-200">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-xl font-bold text-neutral-900 tracking-tight">Customer Support Portal</h2>
-            <Badge variant="primary" size="sm">
-              Customer Account
-            </Badge>
-          </div>
-          <p className="text-sm text-neutral-500 mt-0.5">
-            Welcome back, <strong className="text-neutral-700">{user?.name}</strong> ({user?.email})
-          </p>
+        <div className="flex items-center gap-2">
+          <h2 className="text-xl font-bold text-neutral-900 tracking-tight">Customer Support Portal</h2>
+          <Badge variant="primary" size="sm">
+            Customer Account
+          </Badge>
+          <InfoTooltip content={`Welcome back, ${user?.name} (${user?.email})`} />
         </div>
 
         <div className="flex items-center gap-2.5">

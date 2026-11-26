@@ -382,16 +382,12 @@ export function AdminDashboard() {
       {/* Top Banner (Only on Dashboard Overview) */}
       {activeTab === 'overview' && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-neutral-200">
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-xl font-bold text-neutral-900 tracking-tight">System Administration</h2>
-              <Badge variant="primary" size="sm">
-                Admin Access
-              </Badge>
-            </div>
-            <p className="text-sm text-neutral-500 mt-0.5">
-              Logged in as <strong className="text-neutral-700">{user?.name}</strong> ({user?.email})
-            </p>
+          <div className="flex items-center gap-2">
+            <h2 className="text-xl font-bold text-neutral-900 tracking-tight">System Administration</h2>
+            <Badge variant="primary" size="sm">
+              Admin Access
+            </Badge>
+            <InfoTooltip content={`Logged in as ${user?.name} (${user?.email})`} />
           </div>
 
           {/* View Switcher Tabs with Filter Dropdown */}
