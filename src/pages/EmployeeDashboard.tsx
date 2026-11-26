@@ -40,8 +40,6 @@ import {
   Sparkles,
   RefreshCw,
   Mail,
-  Ticket,
-  AlertTriangle,
   Briefcase,
   ArrowUpDown,
   LayoutDashboard,
@@ -311,14 +309,15 @@ export function EmployeeDashboard() {
 
   return (
     <SidebarLayout
-      activeNavId={activeTab === 'overview' ? 'dashboard' : activeTab === 'my-work' ? 'tickets' : activeTab === 'tickets' ? 'tickets' : activeTab === 'complaints' ? 'queues' : activeTab === 'analytics' ? 'analytics' : activeTab === 'settings' ? 'settings' : 'dashboard'}
+      activeNavId={activeTab === 'overview' ? 'dashboard' : activeTab === 'my-work' ? 'tickets' : activeTab === 'analytics' ? 'analytics' : activeTab === 'settings' ? 'settings' : 'dashboard'}
       topbarTitle="Support Specialist Workspace"
       ticketsBadge={tickets.length}
       queuesBadge={complaints.length}
       onNavSelect={(id) => {
         if (id === 'dashboard') setActiveTab('overview');
         else if (id === 'tickets') setActiveTab('my-work');
-        else if (id === 'queues') setActiveTab('complaints');
+        else if (id === 'queues') setActiveTab('my-work');
+        else if (id === 'customers') navigate('/admin');
         else if (id === 'analytics') setActiveTab('analytics');
         else if (id === 'settings') setActiveTab('settings');
       }}
@@ -340,13 +339,13 @@ export function EmployeeDashboard() {
 
         <div className="flex items-center gap-2.5">
           {/* Work Queue Switcher */}
-          <div className="inline-flex bg-neutral-100 p-1 rounded-lg border border-neutral-200 shadow-soft-xs flex-wrap">
+          <div className="inline-flex items-center shrink-0 bg-neutral-100 p-1 rounded-lg border border-neutral-200 shadow-soft-xs">
             <button
               onClick={() => {
                 setActiveTab('overview');
                 setSearchQuery('');
               }}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all flex items-center gap-1.5 whitespace-nowrap ${
                 activeTab === 'overview'
                   ? 'bg-white text-primary-700 shadow-soft-xs'
                   : 'text-neutral-600 hover:text-neutral-900'
@@ -360,7 +359,7 @@ export function EmployeeDashboard() {
                 setActiveTab('my-work');
                 setSearchQuery('');
               }}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all flex items-center gap-1.5 whitespace-nowrap ${
                 activeTab === 'my-work'
                   ? 'bg-white text-primary-700 shadow-soft-xs'
                   : 'text-neutral-600 hover:text-neutral-900'
@@ -368,34 +367,6 @@ export function EmployeeDashboard() {
             >
               <Briefcase className="w-3.5 h-3.5" />
               My Work ({totalAssignedCount})
-            </button>
-            <button
-              onClick={() => {
-                setActiveTab('tickets');
-                setSearchQuery('');
-              }}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all flex items-center gap-1.5 ${
-                activeTab === 'tickets'
-                  ? 'bg-white text-primary-700 shadow-soft-xs'
-                  : 'text-neutral-600 hover:text-neutral-900'
-              }`}
-            >
-              <Ticket className="w-3.5 h-3.5" />
-              Tickets ({tickets.length})
-            </button>
-            <button
-              onClick={() => {
-                setActiveTab('complaints');
-                setSearchQuery('');
-              }}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all flex items-center gap-1.5 ${
-                activeTab === 'complaints'
-                  ? 'bg-white text-primary-700 shadow-soft-xs'
-                  : 'text-neutral-600 hover:text-neutral-900'
-              }`}
-            >
-              <AlertTriangle className="w-3.5 h-3.5" />
-              Complaints ({complaints.length})
             </button>
           </div>
 
