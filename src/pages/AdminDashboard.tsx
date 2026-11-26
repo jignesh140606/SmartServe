@@ -1007,7 +1007,25 @@ export function AdminDashboard() {
                           {/* Inline Assign dropdown that updates assignedTo and sets status to "In Progress" */}
                           <TableCell>
                             <div className="flex items-center gap-1.5">
-                              <UserPlus className="w-3.5 h-3.5 text-primary-600 shrink-0" />
+                              <button
+                                type="button"
+                                title="Assign Engineer"
+                                aria-label="Assign Engineer"
+                                onClick={(e) => {
+                                  const selectEl = e.currentTarget.nextElementSibling as HTMLSelectElement | null;
+                                  if (selectEl) {
+                                    selectEl.focus();
+                                    try {
+                                      (selectEl as HTMLSelectElement & { showPicker?: () => void }).showPicker?.();
+                                    } catch {
+                                      // Fallback to focus if showPicker is unsupported
+                                    }
+                                  }
+                                }}
+                                className="p-1 rounded-md text-primary-600 hover:bg-primary-100 hover:text-primary-700 transition-colors shrink-0 cursor-pointer"
+                              >
+                                <UserPlus className="w-3.5 h-3.5" />
+                              </button>
                               <select
                                 defaultValue="unassigned"
                                 onChange={(e) => {
@@ -1223,7 +1241,25 @@ export function AdminDashboard() {
                           {/* Inline Assign-to-Employee Dropdown */}
                           <TableCell>
                             <div className="flex items-center gap-1.5">
-                              <UserPlus className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
+                              <button
+                                type="button"
+                                title="Assign Engineer"
+                                aria-label="Assign Engineer"
+                                onClick={(e) => {
+                                  const selectEl = e.currentTarget.nextElementSibling as HTMLSelectElement | null;
+                                  if (selectEl) {
+                                    selectEl.focus();
+                                    try {
+                                      (selectEl as HTMLSelectElement & { showPicker?: () => void }).showPicker?.();
+                                    } catch {
+                                      // Fallback to focus if showPicker is unsupported
+                                    }
+                                  }
+                                }}
+                                className="p-1 rounded-md text-neutral-500 hover:bg-primary-50 hover:text-primary-600 transition-colors shrink-0 cursor-pointer"
+                              >
+                                <UserPlus className="w-3.5 h-3.5" />
+                              </button>
                               <select
                                 value={item.assignedTo?._id || 'unassigned'}
                                 onChange={(e) => {
