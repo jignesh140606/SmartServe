@@ -31,7 +31,6 @@ import {
   Plus,
   Clock,
   FileQuestion,
-  LogOut,
   Sparkles,
   AlertCircle,
   Edit2,
@@ -85,7 +84,7 @@ interface CustomerFeedItem {
 }
 
 export function CustomerDashboard() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const [activeSection, setActiveSection] = useState<CustomerViewSection>('overview');
   const [isFilterDropdownOpen, setIsFilterDropdownOpen] = useState(false);
   const filterDropdownRef = useRef<HTMLDivElement>(null);
@@ -428,13 +427,19 @@ export function CustomerDashboard() {
         else if (id === 'analytics') setActiveSection('analytics');
         else if (id === 'settings') setActiveSection('settings');
       }}
+      onRefreshClick={() => {
+        fetchTickets();
+        fetchComplaints();
+        fetchMyRatings();
+      }}
       onNewTicketClick={() => {
         setFormError(null);
         setIsTicketModalOpen(true);
       }}
     >
-      {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-neutral-200">
+      {/* Top Banner (Only on Dashboard Overview) */}
+      {activeSection === 'overview' && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-neutral-200">
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-xl font-bold text-neutral-900 tracking-tight">Customer Support Portal</h2>
@@ -525,12 +530,9 @@ export function CustomerDashboard() {
               </div>
             )}
           </div>
-
-          <Button variant="secondary" size="sm" leftIcon={<LogOut className="w-3.5 h-3.5" />} onClick={logout}>
-            Sign Out
-          </Button>
         </div>
       </div>
+      )}
 
       {/* Success Notification */}
       {actionSuccess && (

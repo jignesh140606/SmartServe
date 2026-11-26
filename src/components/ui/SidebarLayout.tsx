@@ -19,6 +19,8 @@ import {
   Clock,
   ExternalLink,
   ShieldCheck,
+  RefreshCw,
+  LogOut,
 } from 'lucide-react';
 import { Button } from './Button';
 import { Modal } from './Modal';
@@ -39,6 +41,7 @@ export interface SidebarLayoutProps {
   activeNavId?: string;
   onNavSelect?: (id: string) => void;
   onNewTicketClick?: () => void;
+  onRefreshClick?: () => void;
   topbarTitle?: string;
   ticketsBadge?: number | string;
   queuesBadge?: number | string;
@@ -58,6 +61,7 @@ export function SidebarLayout({
   activeNavId = 'tickets',
   onNavSelect,
   onNewTicketClick,
+  onRefreshClick,
   topbarTitle = 'SmartServe Dashboard',
   ticketsBadge,
   queuesBadge,
@@ -66,7 +70,7 @@ export function SidebarLayout({
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [helpModalOpen, setHelpModalOpen] = useState(false);
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
 
   const [notifications, setNotifications] = useState<NotificationItem[]>([
     {
@@ -238,20 +242,30 @@ export function SidebarLayout({
         </div>
 
         {/* Sidebar Footer User Profile */}
-        <div className="p-4 border-t border-neutral-100 bg-neutral-50/50 m-2 rounded-xl">
-          <div className="flex items-center gap-3">
-            <div className="relative">
-              <div className="w-9 h-9 rounded-full bg-primary-100 text-primary-700 flex items-center justify-center font-bold text-xs border border-primary-200">
-                {userInitials}
+        <div className="p-3 border-t border-neutral-100 bg-neutral-50/50 m-2 rounded-xl">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="relative shrink-0">
+                <div className="w-9 h-9 rounded-full bg-primary-100 text-primary-700 flex items-center justify-center font-bold text-xs border border-primary-200">
+                  {userInitials}
+                </div>
+                <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-status-resolved border-2 border-white" />
               </div>
-              <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-status-resolved border-2 border-white" />
+              <div className="flex flex-col min-w-0">
+                <span className="text-xs font-semibold text-neutral-900 truncate">
+                  {user?.name || 'User Account'}
+                </span>
+                <span className="text-[11px] text-neutral-500 truncate">{userRoleLabel}</span>
+              </div>
             </div>
-            <div className="flex flex-col min-w-0 flex-1">
-              <span className="text-xs font-semibold text-neutral-900 truncate">
-                {user?.name || 'User Account'}
-              </span>
-              <span className="text-[11px] text-neutral-500 truncate">{userRoleLabel}</span>
-            </div>
+            <button
+              onClick={logout}
+              title="Sign Out"
+              aria-label="Sign Out"
+              className="p-1.5 rounded-lg text-neutral-400 hover:text-red-600 hover:bg-red-50 transition-colors shrink-0"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
           </div>
         </div>
       </aside>
@@ -388,14 +402,38 @@ export function SidebarLayout({
 
             <div className="h-5 w-[1px] bg-neutral-200 mx-1 hidden sm:block" />
 
+            {/* Refresh Button (Left beside New Ticket) */}
             <Button
-              variant="primary"
+              variant="secondary"
               size="sm"
-              onClick={onNewTicketClick}
-              className="hidden sm:inline-flex"
+              leftIcon={<RefreshCw className="w-3.5 h-3.5 text-neutral-600" />}
+              onClick={onRefreshClick || (() => window.location.reload())}
+              className="hidden sm:inline-flex shadow-soft-xs"
             >
-              + New Ticket
+              Refresh
             </Button>
+
+            {/* Sign Out Button (Left beside New Ticket) */}
+            <Button
+              variant="secondary"
+              size="sm"
+              leftIcon={<LogOut className="w-3.5 h-3.5 text-neutral-500" />}
+              onClick={logout}
+              className="hidden sm:inline-flex shadow-soft-xs"
+            >
+              Sign Out
+            </Button>
+
+            {onNewTicketClick && (
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={onNewTicketClick}
+                className="hidden sm:inline-flex"
+              >
+                + New Ticket
+              </Button>
+            )}
           </div>
         </header>
 

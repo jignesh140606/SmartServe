@@ -32,13 +32,10 @@ import {
   TicketCheck,
   CheckCircle2,
   Clock,
-  LogOut,
   Search,
-  Plus,
   Loader2,
   FileQuestion,
   Sparkles,
-  RefreshCw,
   Mail,
   Briefcase,
   Ticket,
@@ -94,7 +91,7 @@ interface EmployeeWorkItem {
 }
 
 export function EmployeeDashboard() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<EmployeeViewTab>('overview');
   const [isFilterDropdownOpen, setIsFilterDropdownOpen] = useState(false);
@@ -365,10 +362,12 @@ export function EmployeeDashboard() {
         else if (id === 'analytics') setActiveTab('analytics');
         else if (id === 'settings') setActiveTab('settings');
       }}
+      onRefreshClick={fetchAssignedWork}
       onNewTicketClick={() => setIsModalOpen(true)}
     >
-      {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-neutral-200">
+      {/* Top Banner (Only on Dashboard Overview) */}
+      {activeTab === 'overview' && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-neutral-200">
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-xl font-bold text-neutral-900 tracking-tight">Agent Service Desk</h2>
@@ -470,31 +469,20 @@ export function EmployeeDashboard() {
             )}
           </div>
 
-          <Button variant="secondary" size="sm" leftIcon={<RefreshCw className="w-3.5 h-3.5" />} onClick={fetchAssignedWork}>
-            Refresh
-          </Button>
-
           {user?.role === 'admin' && (
             <Button
-              variant="primary"
+              variant="secondary"
               size="sm"
-              className="bg-indigo-600 hover:bg-indigo-700 text-white shadow-soft-xs"
-              leftIcon={<ShieldCheck className="w-3.5 h-3.5" />}
+              className="border-neutral-200 text-neutral-700 hover:bg-neutral-100 shadow-soft-xs"
+              leftIcon={<ShieldCheck className="w-3.5 h-3.5 text-indigo-600" />}
               onClick={() => navigate('/admin')}
             >
               Admin Center
             </Button>
           )}
-
-          <Button variant="secondary" size="sm" leftIcon={<LogOut className="w-3.5 h-3.5" />} onClick={logout}>
-            Sign Out
-          </Button>
-
-          <Button variant="primary" size="sm" leftIcon={<Plus className="w-3.5 h-3.5" />} onClick={() => setIsModalOpen(true)}>
-            Log Incident
-          </Button>
         </div>
       </div>
+      )}
 
       {/* Action Notification Toast */}
       {toastMessage && (

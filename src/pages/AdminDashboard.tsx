@@ -29,7 +29,6 @@ import {
 } from '../components/ui';
 import {
   Search,
-  LogOut,
   Sparkles,
   UserCog,
   Contact2,
@@ -92,7 +91,7 @@ interface UnifiedItem {
 }
 
 export function AdminDashboard() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
 
@@ -377,10 +376,12 @@ export function AdminDashboard() {
         else if (id === 'analytics') setActiveTab('analytics');
         else if (id === 'settings') setActiveTab('settings');
       }}
+      onRefreshClick={fetchData}
       onNewTicketClick={() => setIsModalOpen(true)}
     >
-      {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-neutral-200">
+      {/* Top Banner (Only on Dashboard Overview) */}
+      {activeTab === 'overview' && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-neutral-200">
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-xl font-bold text-neutral-900 tracking-tight">System Administration</h2>
@@ -492,12 +493,9 @@ export function AdminDashboard() {
             >
               Specialist Desk
             </Button>
-
-            <Button variant="secondary" size="sm" leftIcon={<LogOut className="w-3.5 h-3.5" />} onClick={logout}>
-              Sign Out
-            </Button>
           </div>
         </div>
+      )}
 
       {/* Action Notification Toast */}
       {toastMessage && (
