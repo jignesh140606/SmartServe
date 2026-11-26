@@ -105,16 +105,12 @@ export function AnalyticsView({ tickets, complaints, roleTitle = 'System-Wide' }
     <div className="space-y-6">
       {/* Top Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-neutral-200">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-xl font-bold text-neutral-900 tracking-tight">Service Desk Analytics & SLAs</h2>
-            <Badge variant="primary" size="sm">
-              {roleTitle} Metrics
-            </Badge>
-          </div>
-          <p className="text-sm text-neutral-500 mt-0.5">
-            Real-time performance metrics, resolution velocity, and SLA adherence tracking
-          </p>
+        <div className="flex items-center gap-2">
+          <h2 className="text-xl font-bold text-neutral-900 tracking-tight">Service Desk Analytics & SLAs</h2>
+          <Badge variant="primary" size="sm">
+            {roleTitle} Metrics
+          </Badge>
+          <InfoTooltip content="Real-time performance metrics, resolution velocity, and SLA adherence tracking" />
         </div>
       </div>
 

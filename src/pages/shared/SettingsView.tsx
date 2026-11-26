@@ -73,16 +73,12 @@ export function SettingsView() {
     <div className="space-y-6">
       {/* Top Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-neutral-200">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-xl font-bold text-neutral-900 tracking-tight">Account & Platform Settings</h2>
-            <Badge variant="primary" size="sm">
-              {user?.role ? user.role.toUpperCase() : 'USER'} Profile
-            </Badge>
-          </div>
-          <p className="text-sm text-neutral-500 mt-0.5">
-            Manage your personal profile, notification preferences, and security credentials
-          </p>
+        <div className="flex items-center gap-2">
+          <h2 className="text-xl font-bold text-neutral-900 tracking-tight">Account & Platform Settings</h2>
+          <Badge variant="primary" size="sm">
+            {user?.role ? user.role.toUpperCase() : 'USER'} Profile
+          </Badge>
+          <InfoTooltip content="Manage your personal profile, notification preferences, and security credentials" />
         </div>
       </div>
 
