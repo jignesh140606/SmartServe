@@ -595,8 +595,8 @@ export function EmployeeDashboard() {
                       {ratingStats && ratingStats.totalRatings > 0
                         ? Number(ratingStats.averageRating).toFixed(1)
                         : recentRatings.length > 0
-                        ? (recentRatings.reduce((s, r) => s + r.rating, 0) / recentRatings.length).toFixed(1)
-                        : '5.0'}
+                          ? (recentRatings.reduce((s, r) => s + r.rating, 0) / recentRatings.length).toFixed(1)
+                          : '5.0'}
                     </span>
                     <span className="text-xs font-semibold text-neutral-400">/ 5.0</span>
                   </div>
@@ -1012,8 +1012,8 @@ export function EmployeeDashboard() {
                           <TableCell className="font-mono text-xs font-semibold text-primary-700">
                             {item._id.length > 8
                               ? `${activeTab === 'tickets' ? 'TCK' : 'CMP'}-${item._id
-                                  .substring(item._id.length - 6)
-                                  .toUpperCase()}`
+                                .substring(item._id.length - 6)
+                                .toUpperCase()}`
                               : item._id}
                           </TableCell>
 

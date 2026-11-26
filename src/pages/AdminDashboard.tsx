@@ -381,127 +381,123 @@ export function AdminDashboard() {
     >
       {/* Top Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-neutral-200">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-xl font-bold text-neutral-900 tracking-tight">System Administration</h2>
-            <Badge variant="primary" size="sm">
-              Admin Access
-            </Badge>
+          <div>
+            <div className="flex items-center gap-2">
+              <h2 className="text-xl font-bold text-neutral-900 tracking-tight">System Administration</h2>
+              <Badge variant="primary" size="sm">
+                Admin Access
+              </Badge>
+            </div>
+            <p className="text-sm text-neutral-500 mt-0.5">
+              Logged in as <strong className="text-neutral-700">{user?.name}</strong> ({user?.email})
+            </p>
           </div>
-          <p className="text-sm text-neutral-500 mt-0.5">
-            Logged in as <strong className="text-neutral-700">{user?.name}</strong> ({user?.email})
-          </p>
-        </div>
 
-        {/* View Switcher Tabs with Filter Dropdown */}
-        <div className="flex items-center gap-2.5">
-          <div className="relative inline-flex items-center shrink-0 bg-neutral-100 p-1 rounded-lg border border-neutral-200 shadow-soft-xs" ref={filterDropdownRef}>
-            <button
-              onClick={() => {
-                setActiveTab('overview');
-                setSearchQuery('');
-              }}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all flex items-center gap-1.5 whitespace-nowrap ${
-                activeTab === 'overview'
+          {/* View Switcher Tabs with Filter Dropdown */}
+          <div className="flex items-center gap-2.5">
+            <div className="relative inline-flex items-center shrink-0 bg-neutral-100 p-1 rounded-lg border border-neutral-200 shadow-soft-xs" ref={filterDropdownRef}>
+              <button
+                onClick={() => {
+                  setActiveTab('overview');
+                  setSearchQuery('');
+                }}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all flex items-center gap-1.5 whitespace-nowrap ${activeTab === 'overview'
                   ? 'bg-white text-primary-700 shadow-soft-xs'
                   : 'text-neutral-600 hover:text-neutral-900'
-              }`}
-            >
-              <LayoutDashboard className="w-3.5 h-3.5" />
-              Overview
-            </button>
+                  }`}
+              >
+                <LayoutDashboard className="w-3.5 h-3.5" />
+                Overview
+              </button>
 
-            <button
-              onClick={() => setIsFilterDropdownOpen((prev) => !prev)}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all flex items-center gap-1.5 whitespace-nowrap ${
-                activeTab !== 'overview'
+              <button
+                onClick={() => setIsFilterDropdownOpen((prev) => !prev)}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all flex items-center gap-1.5 whitespace-nowrap ${activeTab !== 'overview'
                   ? 'bg-white text-primary-700 shadow-soft-xs'
                   : 'text-neutral-600 hover:text-neutral-900'
-              }`}
-            >
-              <Filter className="w-3.5 h-3.5 text-primary-600" />
-              <span>
-                {activeTab === 'overview'
-                  ? 'Filter'
-                  : activeTab === 'unassigned'
-                  ? `Unassigned (${totalUnassignedCount})`
-                  : activeTab === 'tickets'
-                  ? `Tickets (${totalTicketsCount})`
-                  : activeTab === 'complaints'
-                  ? `Complaints (${totalComplaintsCount})`
-                  : activeTab === 'employees'
-                  ? `Staff (${totalEmployeesCount})`
-                  : activeTab === 'customers'
-                  ? `Customers (${totalCustomersCount})`
-                  : activeTab === 'reviews'
-                  ? `Reviews (${recentRatings.length})`
-                  : 'Filter'}
-              </span>
-              <ChevronDown className={`w-3 h-3 text-neutral-400 transition-transform ${isFilterDropdownOpen ? 'rotate-180' : ''}`} />
-            </button>
+                  }`}
+              >
+                <Filter className="w-3.5 h-3.5 text-primary-600" />
+                <span>
+                  {activeTab === 'overview'
+                    ? 'Filter'
+                    : activeTab === 'unassigned'
+                      ? `Unassigned (${totalUnassignedCount})`
+                      : activeTab === 'tickets'
+                        ? `Tickets (${totalTicketsCount})`
+                        : activeTab === 'complaints'
+                          ? `Complaints (${totalComplaintsCount})`
+                          : activeTab === 'employees'
+                            ? `Staff (${totalEmployeesCount})`
+                            : activeTab === 'customers'
+                              ? `Customers (${totalCustomersCount})`
+                              : activeTab === 'reviews'
+                                ? `Reviews (${recentRatings.length})`
+                                : 'Filter'}
+                </span>
+                <ChevronDown className={`w-3 h-3 text-neutral-400 transition-transform ${isFilterDropdownOpen ? 'rotate-180' : ''}`} />
+              </button>
 
-            {isFilterDropdownOpen && (
-              <div className="absolute right-0 top-full mt-1.5 w-60 bg-white rounded-xl border border-neutral-200 shadow-soft-lg py-1.5 z-50 animate-in fade-in slide-in-from-top-1">
-                <div className="px-3 py-1.5 border-b border-neutral-100 mb-1">
-                  <p className="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider">Queue & Directory Filters</p>
-                </div>
-                {[
-                  { id: 'overview' as const, label: 'Overview', icon: <LayoutDashboard className="w-3.5 h-3.5" /> },
-                  { id: 'unassigned' as const, label: 'Unassigned', count: totalUnassignedCount, icon: <Inbox className="w-3.5 h-3.5" /> },
-                  { id: 'tickets' as const, label: 'Tickets', count: totalTicketsCount, icon: <Ticket className="w-3.5 h-3.5" /> },
-                  { id: 'complaints' as const, label: 'Complaints', count: totalComplaintsCount, icon: <AlertTriangle className="w-3.5 h-3.5" /> },
-                  { id: 'employees' as const, label: 'Staff Directory', count: totalEmployeesCount, icon: <UserCog className="w-3.5 h-3.5" /> },
-                  { id: 'customers' as const, label: 'Customer Accounts', count: totalCustomersCount, icon: <Contact2 className="w-3.5 h-3.5" /> },
-                  { id: 'reviews' as const, label: 'Customer Reviews', count: recentRatings.length, icon: <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-400" /> },
-                ].map((opt) => (
-                  <button
-                    key={opt.id}
-                    onClick={() => {
-                      setActiveTab(opt.id);
-                      setSearchQuery('');
-                      setIsFilterDropdownOpen(false);
-                    }}
-                    className={`w-full px-3 py-2 text-xs font-medium flex items-center justify-between text-left transition-colors ${
-                      (activeTab as string) === opt.id
+              {isFilterDropdownOpen && (
+                <div className="absolute right-0 top-full mt-1.5 w-60 bg-white rounded-xl border border-neutral-200 shadow-soft-lg py-1.5 z-50 animate-in fade-in slide-in-from-top-1">
+                  <div className="px-3 py-1.5 border-b border-neutral-100 mb-1">
+                    <p className="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider">Queue & Directory Filters</p>
+                  </div>
+                  {[
+                    { id: 'overview' as const, label: 'Overview', icon: <LayoutDashboard className="w-3.5 h-3.5" /> },
+                    { id: 'unassigned' as const, label: 'Unassigned', count: totalUnassignedCount, icon: <Inbox className="w-3.5 h-3.5" /> },
+                    { id: 'tickets' as const, label: 'Tickets', count: totalTicketsCount, icon: <Ticket className="w-3.5 h-3.5" /> },
+                    { id: 'complaints' as const, label: 'Complaints', count: totalComplaintsCount, icon: <AlertTriangle className="w-3.5 h-3.5" /> },
+                    { id: 'employees' as const, label: 'Staff Directory', count: totalEmployeesCount, icon: <UserCog className="w-3.5 h-3.5" /> },
+                    { id: 'customers' as const, label: 'Customer Accounts', count: totalCustomersCount, icon: <Contact2 className="w-3.5 h-3.5" /> },
+                    { id: 'reviews' as const, label: 'Customer Reviews', count: recentRatings.length, icon: <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-400" /> },
+                  ].map((opt) => (
+                    <button
+                      key={opt.id}
+                      onClick={() => {
+                        setActiveTab(opt.id);
+                        setSearchQuery('');
+                        setIsFilterDropdownOpen(false);
+                      }}
+                      className={`w-full px-3 py-2 text-xs font-medium flex items-center justify-between text-left transition-colors ${(activeTab as string) === opt.id
                         ? 'bg-primary-50 text-primary-700 font-semibold'
                         : 'text-neutral-700 hover:bg-neutral-50'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <span className={(activeTab as string) === opt.id ? 'text-primary-600' : 'text-neutral-400'}>
-                        {opt.icon}
-                      </span>
-                      <span>{opt.label}</span>
-                    </div>
-                    {typeof opt.count === 'number' && (
-                      <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-semibold ${
-                        (activeTab as string) === opt.id
+                        }`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className={(activeTab as string) === opt.id ? 'text-primary-600' : 'text-neutral-400'}>
+                          {opt.icon}
+                        </span>
+                        <span>{opt.label}</span>
+                      </div>
+                      {typeof opt.count === 'number' && (
+                        <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-semibold ${(activeTab as string) === opt.id
                           ? 'bg-primary-100 text-primary-800'
                           : 'bg-neutral-100 text-neutral-600'
-                      }`}>
-                        {opt.count}
-                      </span>
-                    )}
-                  </button>
-                ))}
-              </div>
-            )}
+                          }`}>
+                          {opt.count}
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <Button
+              variant="secondary"
+              size="sm"
+              leftIcon={<Briefcase className="w-3.5 h-3.5" />}
+              onClick={() => navigate('/employee')}
+            >
+              Specialist Desk
+            </Button>
+
+            <Button variant="secondary" size="sm" leftIcon={<LogOut className="w-3.5 h-3.5" />} onClick={logout}>
+              Sign Out
+            </Button>
           </div>
-
-          <Button
-            variant="secondary"
-            size="sm"
-            leftIcon={<Briefcase className="w-3.5 h-3.5" />}
-            onClick={() => navigate('/employee')}
-          >
-            Specialist Desk
-          </Button>
-
-          <Button variant="secondary" size="sm" leftIcon={<LogOut className="w-3.5 h-3.5" />} onClick={logout}>
-            Sign Out
-          </Button>
         </div>
-      </div>
 
       {/* Action Notification Toast */}
       {toastMessage && (
@@ -1187,8 +1183,8 @@ export function AdminDashboard() {
                           <TableCell className="font-mono text-xs font-semibold text-primary-700">
                             {item._id.length > 8
                               ? `${activeTab === 'tickets' ? 'TCK' : 'CMP'}-${item._id
-                                  .substring(item._id.length - 6)
-                                  .toUpperCase()}`
+                                .substring(item._id.length - 6)
+                                .toUpperCase()}`
                               : item._id}
                           </TableCell>
 
